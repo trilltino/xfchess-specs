@@ -1,0 +1,35 @@
+name: Protocol models
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python test_check.py
+      - run: python check.py --setup
+      - run: python check.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: protocol-model-logs
+          path: .runs/**/tlc.log
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
